@@ -1,0 +1,39 @@
+# Maintainer: Asif <your-email>
+pkgname=go-openconnect-gui
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Desktop GUI for openconnect VPN: profiles, keyring passwords, split tunneling, root-owned helper"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Battosuai/go-openconnect-gui"
+license=('MIT')
+depends=('openconnect' 'sudo' 'libgl' 'libx11' 'libxcursor' 'libxrandr' 'libxinerama' 'libxi' 'wayland' 'libxkbcommon' 'hicolor-icon-theme')
+optdepends=('vpnc: vpnc-script, needed for split tunneling'
+            'gnome-keyring: password storage on desktops without a keyring')
+makedepends=('go')
+options=('!debug')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # set with updpkgsums after tagging
+
+_helper=/usr/lib/$pkgname/openconnect-gui-helper
+
+build() {
+    cd "$pkgname-$pkgver"
+    export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+    go build -trimpath -buildmode=pie -mod=readonly -modcacherw \
+        -ldflags "-linkmode=external -X github.com/Battosuai/go-openconnect-gui/internal/helper.Path=$_helper" \
+        -o dist/ ./cmd/...
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    go test ./internal/helper ./internal/split ./internal/config ./internal/vpn
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    install -Dm755 dist/go-openconnect-gui -t "$pkgdir/usr/bin"
+    install -Dm755 dist/openconnect-gui-helper "$pkgdir$_helper"
+    install -Dm644 assets/go-openconnect-gui.desktop -t "$pkgdir/usr/share/applications"
+    install -Dm644 assets/go-openconnect-gui.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

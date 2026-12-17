@@ -1,0 +1,8 @@
+/dist/
+/go-openconnect-gui
+/openconnect-gui-helper
+*.tar.gz
+# makepkg output
+/aur/pkg/
+/aur/src/
+*.pkg.tar.*

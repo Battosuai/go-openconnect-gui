@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OpenConnect GUI
+GenericName=VPN Client
+Comment=Connect to AnyConnect VPNs through openconnect
+Exec=go-openconnect-gui
+Icon=go-openconnect-gui
+Terminal=false
+Categories=Network;
+Keywords=vpn;openconnect;anyconnect;cisco;network;tunnel;
+StartupWMClass=go-openconnect-gui
